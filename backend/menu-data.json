@@ -1,0 +1,94 @@
+[
+  {
+    "id": 1,
+    "name": "宫保鸡丁",
+    "category": "热菜",
+    "description": "经典川菜，鸡肉嫩滑，花生香脆",
+    "image": "🍗"
+  },
+  {
+    "id": 2,
+    "name": "麻婆豆腐",
+    "category": "热菜",
+    "description": "麻辣鲜香，豆腐嫩滑",
+    "image": "🥘"
+  },
+  {
+    "id": 3,
+    "name": "糖醋里脊",
+    "category": "热菜",
+    "description": "外酥里嫩，酸甜可口",
+    "image": "🍖"
+  },
+  {
+    "id": 4,
+    "name": "西红柿鸡蛋",
+    "category": "热菜",
+    "description": "家常菜，营养美味",
+    "image": "🍳"
+  },
+  {
+    "id": 5,
+    "name": "清蒸鲈鱼",
+    "category": "海鲜",
+    "description": "新鲜鲈鱼，清蒸保持原味",
+    "image": "🐟"
+  },
+  {
+    "id": 6,
+    "name": "蒜蓉扇贝",
+    "category": "海鲜",
+    "description": "鲜嫩扇贝，蒜香浓郁",
+    "image": "🦪"
+  },
+  {
+    "id": 7,
+    "name": "凉拌黄瓜",
+    "category": "凉菜",
+    "description": "清爽开胃，解腻佳品",
+    "image": "🥒"
+  },
+  {
+    "id": 8,
+    "name": "凉拌木耳",
+    "category": "凉菜",
+    "description": "爽脆可口，营养丰富",
+    "image": "🍄"
+  },
+  {
+    "id": 9,
+    "name": "蛋炒饭",
+    "category": "主食",
+    "description": "粒粒分明，香气四溢",
+    "image": "🍚"
+  },
+  {
+    "id": 10,
+    "name": "扬州炒饭",
+    "category": "主食",
+    "description": "配料丰富，营养均衡",
+    "image": "🍛"
+  },
+  {
+    "id": 11,
+    "name": "紫菜蛋花汤",
+    "category": "汤品",
+    "description": "清淡鲜美，暖胃佳品",
+    "image": "🥣"
+  },
+  {
+    "id": 12,
+    "name": "排骨玉米汤",
+    "category": "汤品",
+    "description": "汤鲜味美，营养丰富",
+    "image": "🍲"
+  },
+  {
+    "id": 1771913715468,
+    "name": "白灼血蚶",
+    "category": "海鲜",
+    "description": "鲜！！！！！！！",
+    "image": "🐟",
+    "ingredients": "血蚶"
+  }
+]
