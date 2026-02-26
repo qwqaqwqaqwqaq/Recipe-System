@@ -7,15 +7,20 @@ const fs = require('fs').promises;
 const fsSync = require('fs');
 const path = require('path');
 const multer = require('multer');
+const https = require('https');
+const http = require('http');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// 数据目录：优先使用 DATA_DIR 环境变量（Render 持久磁盘挂载点），否则退回本地路径
+const DATA_DIR = process.env.DATA_DIR || __dirname;
+
 // 数据文件路径
-const DATA_FILE = path.join(__dirname, 'menu-data.json');
+const DATA_FILE = path.join(DATA_DIR, 'menu-data.json');
 
 // 上传目录
-const UPLOADS_DIR = path.join(__dirname, 'uploads');
+const UPLOADS_DIR = path.join(DATA_DIR, 'uploads');
 if (!fsSync.existsSync(UPLOADS_DIR)) {
   fsSync.mkdirSync(UPLOADS_DIR, { recursive: true });
 }
@@ -44,6 +49,9 @@ app.use(bodyParser.urlencoded({ extended: true }));
 
 // 托管前端静态文件
 app.use(express.static(path.join(__dirname, '../frontend')));
+
+// 托管AI菜谱生成器（构建后的静态文件）
+app.use('/ai', express.static(path.join(__dirname, '../aieat-main/dist')));
 
 // 托管上传的图片
 app.use('/uploads', express.static(UPLOADS_DIR));
@@ -269,6 +277,92 @@ ${itemsList}
   }
 });
 
+// 从AI菜谱添加到菜单
+app.post('/api/menu/from-ai', async (req, res) => {
+  try {
+    const { name, category, description, image, ingredients } = req.body;
+
+    if (!name) {
+      return res.status(400).json({
+        success: false,
+        message: '菜品名称不能为空'
+      });
+    }
+
+    let finalImage = image || '🤖';
+
+    // 如果图片是外部URL，下载并保存到本地
+    if (finalImage.startsWith('http://') || finalImage.startsWith('https://')) {
+      try {
+        const savedPath = await downloadImage(finalImage);
+        finalImage = savedPath;
+      } catch (downloadError) {
+        console.error('下载AI图片失败:', downloadError);
+        finalImage = '🤖'; // 下载失败则用默认emoji
+      }
+    }
+
+    const newItem = {
+      id: Date.now(),
+      name,
+      category: category || 'AI推荐',
+      description: description || '',
+      image: finalImage,
+      ingredients: ingredients || ''
+    };
+
+    menuItems.push(newItem);
+    await saveMenuData(menuItems);
+
+    res.json({
+      success: true,
+      message: '菜品已成功添加到菜单',
+      data: newItem
+    });
+  } catch (error) {
+    console.error('从AI添加菜品失败:', error);
+    res.status(500).json({
+      success: false,
+      message: '添加失败'
+    });
+  }
+});
+
+// 下载远程图片并保存到本地
+function downloadImage(url) {
+  return new Promise((resolve, reject) => {
+    const protocol = url.startsWith('https') ? https : http;
+    const filename = `ai-${Date.now()}-${Math.random().toString(36).slice(2)}.jpg`;
+    const filePath = path.join(UPLOADS_DIR, filename);
+    const fileStream = fsSync.createWriteStream(filePath);
+
+    protocol.get(url, (response) => {
+      // 处理重定向
+      if (response.statusCode >= 300 && response.statusCode < 400 && response.headers.location) {
+        fileStream.close();
+        fsSync.unlinkSync(filePath);
+        return downloadImage(response.headers.location).then(resolve).catch(reject);
+      }
+
+      if (response.statusCode !== 200) {
+        fileStream.close();
+        fsSync.unlinkSync(filePath);
+        return reject(new Error(`下载失败，状态码：${response.statusCode}`));
+      }
+
+      response.pipe(fileStream);
+      fileStream.on('finish', () => {
+        fileStream.close();
+        resolve(`/uploads/${filename}`);
+      });
+    }).on('error', (err) => {
+      fileStream.close();
+      try { fsSync.unlinkSync(filePath); } catch (e) {}
+      reject(err);
+    });
+  });
+}
+
 // 图片上传
 app.post('/api/upload', upload.single('image'), (req, res) => {
   if (!req.file) {
@@ -283,6 +377,11 @@ app.post('/api/upload', upload.single('image'), (req, res) => {
 // 健康检查
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok' });
+});
+
+// AI菜谱应用的SPA路由兜底
+app.get('/ai/*', (req, res) => {
+  res.sendFile(path.join(__dirname, '../aieat-main/dist', 'index.html'));
 });
 
 // 兜底路由：所有非 API 请求返回前端 index.html

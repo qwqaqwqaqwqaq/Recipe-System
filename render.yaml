@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: dian-cai
+    runtime: node
+    region: singapore          # 选最近的区域，可改为 oregon / frankfurt
+    plan: starter              # 免费计划无持久磁盘，改为 starter 才能挂载 disk
+
+    # Render 会在项目根目录运行以下命令
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+
+    # 环境变量（敏感值在 Render Dashboard 里填，非敏感值可写在这里）
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATA_DIR
+        value: /data           # 与下方 disk.mountPath 一致
+      # 以下敏感变量请在 Render Dashboard → Environment 里手动填写：
+      # SMTP_HOST / SMTP_PORT / SMTP_USER / SMTP_PASS / NOTIFY_EMAIL
+      # VITE_TEXT_GENERATION_BASE_URL / VITE_TEXT_GENERATION_API_KEY / VITE_TEXT_GENERATION_MODEL
+      # VITE_IMAGE_GENERATION_BASE_URL / VITE_IMAGE_GENERATION_API_KEY / VITE_IMAGE_GENERATION_MODEL
+
+    disk:
+      name: dian-cai-data
+      mountPath: /data         # 持久磁盘挂载点，存放 menu-data.json 和 uploads/
+      sizeGB: 1
