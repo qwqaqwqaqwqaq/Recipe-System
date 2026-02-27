@@ -43,26 +43,8 @@ const upload = multer({
   }
 });
 
-// 中间件
-app.use(cors());
-app.use(bodyParser.json());
-app.use(bodyParser.urlencoded({ extended: true }));
-
-// 托管前端静态文件
-app.use(express.static(path.join(__dirname, '../frontend')));
-
-// 托管AI菜谱生成器（构建后的静态文件）
-app.use('/ai', express.static(path.join(__dirname, '../aieat-main/dist')));
-
-// 托管上传的图片
-app.use('/uploads', express.static(UPLOADS_DIR));
-
-// 测试路由 - 确认 /api 路由正常工作
-app.get('/api/test', (req, res) => {
-  res.json({ message: 'API 路由正常工作', timestamp: new Date().toISOString() });
-});
-
-// NVIDIA API 反向代理（绕过浏览器 CORS 限制）
+// NVIDIA API 反向代理必须在 bodyParser 之前注册
+// 否则 bodyParser 会消耗 POST 请求的 body 流，导致代理转发时请求体丢失（请求挂起）
 // 前端将 VITE_TEXT_GENERATION_BASE_URL 设为相对路径 /api/nvidia/v1/
 // 后端在此将请求转发到 https://integrate.api.nvidia.com/v1/
 console.log('正在初始化 NVIDIA API 代理...');
@@ -81,6 +63,25 @@ app.use('/api/nvidia', (req, res, next) => {
   }
 }));
 console.log('NVIDIA API 代理已初始化');
+
+// 中间件（在代理之后注册，避免 bodyParser 提前消耗请求流）
+app.use(cors());
+app.use(bodyParser.json());
+app.use(bodyParser.urlencoded({ extended: true }));
+
+// 托管前端静态文件
+app.use(express.static(path.join(__dirname, '../frontend')));
+
+// 托管AI菜谱生成器（构建后的静态文件）
+app.use('/ai', express.static(path.join(__dirname, '../aieat-main/dist')));
+
+// 托管上传的图片
+app.use('/uploads', express.static(UPLOADS_DIR));
+
+// 测试路由 - 确认 /api 路由正常工作
+app.get('/api/test', (req, res) => {
+  res.json({ message: 'API 路由正常工作', timestamp: new Date().toISOString() });
+});
 
 // 初始菜谱数据
 const defaultMenuItems = [
