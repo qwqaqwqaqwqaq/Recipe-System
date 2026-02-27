@@ -57,10 +57,19 @@ app.use('/ai', express.static(path.join(__dirname, '../aieat-main/dist')));
 // 托管上传的图片
 app.use('/uploads', express.static(UPLOADS_DIR));
 
+// 测试路由 - 确认 /api 路由正常工作
+app.get('/api/test', (req, res) => {
+  res.json({ message: 'API 路由正常工作', timestamp: new Date().toISOString() });
+});
+
 // NVIDIA API 反向代理（绕过浏览器 CORS 限制）
 // 前端将 VITE_TEXT_GENERATION_BASE_URL 设为相对路径 /api/nvidia/v1/
 // 后端在此将请求转发到 https://integrate.api.nvidia.com/v1/
-app.use('/api/nvidia', createProxyMiddleware({
+console.log('正在初始化 NVIDIA API 代理...');
+app.use('/api/nvidia', (req, res, next) => {
+  console.log(`[NVIDIA Proxy] ${req.method} ${req.path} - 代理中...`);
+  next();
+}, createProxyMiddleware({
   target: 'https://integrate.api.nvidia.com',
   changeOrigin: true,
   pathRewrite: { '^/api/nvidia': '' },
@@ -71,6 +80,7 @@ app.use('/api/nvidia', createProxyMiddleware({
     }
   }
 }));
+console.log('NVIDIA API 代理已初始化');
 
 // 初始菜谱数据
 const defaultMenuItems = [
