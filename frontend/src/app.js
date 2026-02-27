@@ -316,7 +316,6 @@ createApp({
         <div class="header-content">
           <h1 class="logo">🍽️ 美味点餐</h1>
           <div class="header-actions">
-            <a class="ai-btn" href="/ai/" target="_blank">🤖 AI生成菜谱</a>
             <button class="admin-btn" @click="openAdmin">⚙️ 管理菜谱</button>
             <div class="cart-btn" @click="showCart = !showCart">
               <span class="cart-icon">🛒</span>

@@ -9,6 +9,7 @@ const path = require('path');
 const multer = require('multer');
 const https = require('https');
 const http = require('http');
+const { createProxyMiddleware } = require('http-proxy-middleware');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -55,6 +56,21 @@ app.use('/ai', express.static(path.join(__dirname, '../aieat-main/dist')));
 
 // 托管上传的图片
 app.use('/uploads', express.static(UPLOADS_DIR));
+
+// NVIDIA API 反向代理（绕过浏览器 CORS 限制）
+// 前端将 VITE_TEXT_GENERATION_BASE_URL 设为相对路径 /api/nvidia/v1/
+// 后端在此将请求转发到 https://integrate.api.nvidia.com/v1/
+app.use('/api/nvidia', createProxyMiddleware({
+  target: 'https://integrate.api.nvidia.com',
+  changeOrigin: true,
+  pathRewrite: { '^/api/nvidia': '' },
+  on: {
+    error: (err, req, res) => {
+      console.error('NVIDIA 代理错误:', err.message);
+      res.status(502).json({ error: '代理请求失败', detail: err.message });
+    }
+  }
+}));
 
 // 初始菜谱数据
 const defaultMenuItems = [
